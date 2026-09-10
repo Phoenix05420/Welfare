@@ -7,6 +7,7 @@ import { API_BASE_URL } from "@/lib/api";
 
 const searchSchema = z.object({
   mode: z.string().optional(),
+  token: z.string().optional(),
   email: z.string().optional(),
   name: z.string().optional(),
   picture: z.string().optional(),
@@ -20,6 +21,7 @@ export const Route = createFileRoute("/auth")({
 
 function AuthPage() {
   const {
+    token: queryToken,
     email: queryEmail,
     name: queryName,
     picture: queryPicture,
@@ -28,12 +30,31 @@ function AuthPage() {
   const { lang } = useApp();
 
   useEffect(() => {
-    if (queryEmail) {
-      console.log("auth.tsx queryPicture:", queryPicture);
-      app.login(queryEmail, queryName || undefined, queryPicture || undefined);
+    if (queryToken) {
+      try {
+        const parts = queryToken.split(".");
+        let email = queryEmail || "";
+        let name = queryName;
+        let picture = queryPicture;
+        if (parts.length === 3) {
+          const payloadStr = atob(parts[1].replace(/-/g, "+").replace(/_/g, "/"));
+          const payload = JSON.parse(payloadStr);
+          email = payload.email || payload.sub || email;
+          name = payload.name || name;
+          picture = payload.picture || picture;
+        }
+        if (email) {
+          app.login(queryToken, email, name || undefined, picture || undefined);
+          navigate({ to: "/dashboard" });
+        }
+      } catch (e) {
+        console.error("Failed to decode auth token:", e);
+      }
+    } else if (queryEmail) {
+      app.login("legacy-dev-token", queryEmail, queryName || undefined, queryPicture || undefined);
       navigate({ to: "/dashboard" });
     }
-  }, [queryEmail, queryName, queryPicture, navigate]);
+  }, [queryToken, queryEmail, queryName, queryPicture, navigate]);
 
   const googleLogin = () => {
     window.location.href = `${API_BASE_URL}/auth/google/login`;

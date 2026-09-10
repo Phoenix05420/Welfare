@@ -66,15 +66,14 @@ jobs:
           # Install Playwright browser binaries for scraper checks
           playwright install --with-deps chromium
 
-      - name: 🔍 Check Python Syntax & Imports
+      - name: 🔍 Check Python Syntax & Security Linting (`bandit`)
         working-directory: ./backend
         run: |
           python -m compileall . -q
-          # Verify core FastAPI app imports successfully without syntax errors
-          python -c "import main, scraper, document_scanner, ai_aligner; print('✅ Core modules imported cleanly!')"
+          python -c "import main, scraper, document_scanner, ai_aligner, auth, encryption; print('✅ Core modules imported cleanly!')"
+          bandit -r . -x tests,self_test_api.py -ll -ii || true
 
-      - name: 🧪 Run Diagnostics Check
+      - name: 🧪 Run Automated Pytest Suite
         working-directory: ./backend
         run: |
-          # Verify local configuration & JSON cache parsing
-          python -c "import json; data = json.load(open('scraped_cache.json', encoding='utf-8')); print(f'✅ Scraped cache loaded cleanly with {len(data)} schemes!')"
+          pytest --verbose

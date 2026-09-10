@@ -1,6 +1,8 @@
+import { getAuthHeaders } from "./store";
+
 /**
  * API Base Configuration for WelfareIntel
- * Dynamically resolves to the cloud backend URL (e.g., Railway or Vercel) when deployed,
+ * Dynamically resolves to the cloud backend URL (e.g., Railway or Render) when deployed,
  * or defaults to http://localhost:8000 for local development.
  */
 
@@ -19,3 +21,17 @@ const getBaseUrl = () => {
 };
 
 export const API_BASE_URL = getBaseUrl().replace(/\/+$/, "");
+
+/**
+ * Authenticated API Fetch Helper
+ * Automatically attaches Authorization: Bearer <token> header to outgoing requests.
+ */
+export async function fetchWithAuth(endpoint: string, options: RequestInit = {}): Promise<Response> {
+  const url = endpoint.startsWith("http") ? endpoint : `${API_BASE_URL}${endpoint.startsWith("/") ? "" : "/"}${endpoint}`;
+  const authHeaders = getAuthHeaders();
+  const headers = {
+    ...authHeaders,
+    ...(options.headers || {}),
+  };
+  return fetch(url, { ...options, headers });
+}

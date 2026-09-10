@@ -34,10 +34,11 @@ from typing import Any, Optional, Dict, List, Tuple, Union
 import cv2
 import httpx
 import numpy as np
-from fastapi import APIRouter, File, UploadFile
+from fastapi import APIRouter, File, UploadFile, Depends
 from PIL import Image
 
 from logger import logger
+from auth import get_current_user
 
 router = APIRouter()
 
@@ -1235,7 +1236,10 @@ def _engage_option4_layout_fallback(pil_image: Image.Image, ext: str, file_bytes
 
 
 @router.post("/api/scan-document")
-async def scan_document(file: UploadFile = File(...)):
+async def scan_document(
+    file: UploadFile = File(...),
+    current_user: dict = Depends(get_current_user)
+):
     """Accept an image or PDF upload, run LM Studio vision OCR, detect face,
     and return structured document data."""
     try:

@@ -3,9 +3,9 @@ import json
 import time
 from dotenv import load_dotenv
 from logger import logger
-from sqlalchemy import create_engine, Column, String, Text, JSON
+from sqlalchemy import create_engine, Column, String, Text, JSON, ForeignKey
 from sqlalchemy.ext.declarative import declarative_base
-from sqlalchemy.orm import sessionmaker
+from sqlalchemy.orm import sessionmaker, relationship
 
 # Load .env file
 load_dotenv()
@@ -40,6 +40,43 @@ class ScrapedSchemeDb(Base):
     eligibility = Column(JSON, nullable=True)
     required_documents = Column(JSON, nullable=True)
     process = Column(JSON, nullable=True)
+
+
+class UserDb(Base):
+    __tablename__ = "users"
+
+    id = Column(String(100), primary_key=True, index=True)
+    email = Column(String(255), unique=True, nullable=False, index=True)
+    name = Column(String(255), nullable=True)
+    picture = Column(Text, nullable=True)
+
+    documents = relationship("DocumentDb", back_populates="user", cascade="all, delete-orphan")
+    applications = relationship("ApplicationDb", back_populates="user", cascade="all, delete-orphan")
+
+
+class DocumentDb(Base):
+    __tablename__ = "documents"
+
+    id = Column(String(100), primary_key=True, index=True)
+    user_id = Column(String(100), ForeignKey("users.id"), nullable=False, index=True)
+    doc_type = Column(String(100), nullable=False)
+    doc_label = Column(String(255), nullable=False)
+    encrypted_data = Column(Text, nullable=True)
+    fields_metadata = Column(JSON, nullable=True)
+
+    user = relationship("UserDb", back_populates="documents")
+
+
+class ApplicationDb(Base):
+    __tablename__ = "applications"
+
+    id = Column(String(100), primary_key=True, index=True)
+    user_id = Column(String(100), ForeignKey("users.id"), nullable=False, index=True)
+    scheme_id = Column(String(100), nullable=False, index=True)
+    status = Column(String(50), default="submitted")
+    form_data = Column(JSON, nullable=True)
+
+    user = relationship("UserDb", back_populates="applications")
 
 # ---------------------------------------------------------------------------
 # Database Helper functions

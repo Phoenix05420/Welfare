@@ -49,3 +49,9 @@ dump_conv.py
 # Graphify output
 graphify-out/
 
+# Scraped cache & runtime data
+scraped_cache.json
+backend/scraped_cache.json
+*.png
+
+

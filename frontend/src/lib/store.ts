@@ -22,6 +22,7 @@ type ScannedDocument = {
 
 type AppState = {
   user: { name: string; email: string; photo?: string } | null;
+  token: string | null;
   lang: Lang;
   uploadedDocs: Partial<Record<DocKey, { name: string; uploadedAt: number }>>;
   scannedDocuments: Record<string, ScannedDocument>;
@@ -32,6 +33,7 @@ type AppState = {
 
 const DEFAULT_STATE: AppState = {
   user: null,
+  token: null,
   lang: "en",
   uploadedDocs: {},
   scannedDocuments: {},
@@ -94,10 +96,15 @@ export function useApp() {
   return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 }
 
+export function getAuthHeaders(): Record<string, string> {
+  return state.token ? { Authorization: `Bearer ${state.token}` } : {};
+}
+
 export const app = {
-  login(email: string, name?: string, photo?: string) {
+  login(token: string, email: string, name?: string, photo?: string) {
     setState((s) => ({
       ...s,
+      token,
       user: {
         email,
         name:
@@ -111,7 +118,7 @@ export const app = {
     }));
   },
   logout() {
-    setState((s) => ({ ...s, user: null }));
+    setState((s) => ({ ...s, user: null, token: null }));
   },
   setLang(lang: Lang) {
     setState((s) => ({ ...s, lang }));

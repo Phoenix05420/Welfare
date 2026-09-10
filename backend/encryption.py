@@ -18,12 +18,17 @@ class DocumentEncryptor:
         if key is None:
             env_key = os.getenv("ENCRYPTION_KEY")
             if env_key:
-                # Assuming the environment key is hex-encoded
                 self.key = bytes.fromhex(env_key)
+            elif os.getenv("ENVIRONMENT") == "production" or os.getenv("RENDER"):
+                raise RuntimeError(
+                    "ENCRYPTION_KEY environment variable is missing! A persistent 256-bit key is required in production."
+                )
             else:
-                # Generate a random 256-bit key
-                logger.warning("No ENCRYPTION_KEY found in environment. Generating a new random key.")
-                self.key = AESGCM.generate_key(bit_length=256)
+                logger.warning(
+                    "[encryption] No ENCRYPTION_KEY set. Using deterministic local development key to prevent restart data loss."
+                )
+                # Fallback to deterministic 32-byte key for local dev (hex representation of 'abcdef01234567890123456789012345')
+                self.key = bytes.fromhex("6162636465663031323334353637383930313233343536373839303132333435")
         else:
             self.key = key
             

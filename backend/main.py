@@ -5,7 +5,7 @@ import asyncio
 if sys.platform == "win32":
     asyncio.set_event_loop_policy(asyncio.WindowsProactorEventLoopPolicy())
 
-from fastapi import FastAPI, HTTPException, Request, BackgroundTasks
+from fastapi import FastAPI, HTTPException, Request, BackgroundTasks, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from typing import List, Optional, Dict, Any
 from pydantic import BaseModel
@@ -30,19 +30,58 @@ from database import init_db, load_scraped_schemes, save_scraped_schemes
 from chat import router as chat_router
 from auto_apply import router as auto_apply_router
 
+from auth import create_access_token, get_current_user, get_optional_user
+import uuid
+import time
+
 app = FastAPI(title="WelfareIntel API")
 
-# Add Session Middleware for OAuth
-app.add_middleware(SessionMiddleware, secret_key="super-secret-key")
+# Setup SESSION_SECRET securely
+SESSION_SECRET = os.getenv("SESSION_SECRET")
+if not SESSION_SECRET:
+    if os.getenv("ENVIRONMENT") == "production" or os.getenv("RENDER"):
+        raise RuntimeError("SESSION_SECRET environment variable is missing in production!")
+    logger.warning("[security] No SESSION_SECRET set. Using fallback development session secret.")
+    SESSION_SECRET = "fallback-dev-session-secret-change-in-production-32bytes"
 
-# Add CORS middleware
+# Add Session Middleware for OAuth
+app.add_middleware(SessionMiddleware, secret_key=SESSION_SECRET)
+
+# Restrict CORS to explicit origin allowlist
+allowed_origins_raw = os.getenv(
+    "ALLOWED_ORIGINS",
+    "https://welfare-2ean.vercel.app,http://localhost:5173,http://localhost:8081,http://localhost:3000"
+)
+allowed_origins = [o.strip() for o in allowed_origins_raw.split(",") if o.strip()]
+frontend_url_env = os.getenv("FRONTEND_URL")
+if frontend_url_env and frontend_url_env not in allowed_origins:
+    allowed_origins.append(frontend_url_env.rstrip("/"))
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origin_regex="https://.*|http://localhost:.*",  # Dynamically allows all Vercel/Railway HTTPS origins and localhost
+    allow_origins=allowed_origins,
     allow_credentials=True,
-    allow_methods=["*"],  # Allows all methods
-    allow_headers=["*"],  # Allows all headers
+    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allow_headers=["*"],
 )
+
+# Request ID tracing & metrics tracking middleware
+_metrics = {"requests_total": 0, "errors_total": 0, "start_time": time.time()}
+
+@app.middleware("http")
+async def request_tracing_and_metrics_middleware(request: Request, call_next):
+    request_id = request.headers.get("x-request-id") or str(uuid.uuid4())
+    request.state.request_id = request_id
+    _metrics["requests_total"] += 1
+    try:
+        response = await call_next(request)
+        response.headers["X-Request-ID"] = request_id
+        if response.status_code >= 500:
+            _metrics["errors_total"] += 1
+        return response
+    except Exception:
+        _metrics["errors_total"] += 1
+        raise
 
 # Include sub-routers
 app.include_router(scraper_router)
@@ -59,6 +98,25 @@ def root():
 def health_check():
     return {"status": "ok"}
 
+@app.get("/metrics")
+def get_metrics():
+    uptime = int(time.time() - _metrics["start_time"])
+    return {
+        "status": "ok",
+        "uptime_seconds": uptime,
+        "requests_total": _metrics["requests_total"],
+        "errors_total": _metrics["errors_total"],
+        "environment": os.getenv("ENVIRONMENT", "development"),
+    }
+
+from jobs import job_manager
+
+@app.get("/api/jobs/{job_id}")
+def get_job_status(job_id: str, current_user: dict = Depends(get_current_user)):
+    job = job_manager.get_job(job_id)
+    if not job:
+        raise HTTPException(status_code=404, detail=f"Job '{job_id}' not found.")
+    return job
 
 
 # ---------------------------------------------------------------------------
@@ -96,16 +154,23 @@ async def google_callback(request: Request):
     redirect_uri = get_google_redirect_uri(request)
     async with google_sso:
         user = await google_sso.verify_and_process(request, redirect_uri=redirect_uri)
-    logger.info(f"[oauth] Google user info: email={user.email}, name={user.display_name}, picture={user.picture}")
-    frontend_url = os.getenv("FRONTEND_URL", "https://welfare-2ean.vercel.app")
+    logger.info(f"[oauth] Google user info: email={user.email}, name={user.display_name}")
+    
+    # Generate signed JWT token
+    token = create_access_token({
+        "sub": user.email,
+        "email": user.email or "",
+        "name": user.display_name or "",
+        "picture": user.picture or ""
+    })
+
+    frontend_url = os.getenv("FRONTEND_URL", "https://welfare-2ean.vercel.app").rstrip("/")
     host = request.headers.get("host", "")
     if ("onrender.com" in host or os.getenv("RENDER")) and ("localhost" in frontend_url or "welfare-frontend.onrender.com" in frontend_url):
         frontend_url = "https://welfare-2ean.vercel.app"
     import urllib.parse
-    email = urllib.parse.quote(user.email or "", safe="")
-    name = urllib.parse.quote(user.display_name or "", safe="")
-    picture = urllib.parse.quote(user.picture or "", safe="")
-    redirect_url = f"{frontend_url}/auth?email={email}&name={name}&picture={picture}"
+    safe_token = urllib.parse.quote(token)
+    redirect_url = f"{frontend_url}/auth?token={safe_token}"
     return RedirectResponse(url=redirect_url, status_code=302)
 
 

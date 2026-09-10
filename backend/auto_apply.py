@@ -1,4 +1,7 @@
-from fastapi import APIRouter, HTTPException
+import os
+import ipaddress
+import urllib.parse
+from fastapi import APIRouter, HTTPException, Depends
 from pydantic import BaseModel
 from typing import List, Dict, Any, Optional
 import httpx
@@ -9,11 +12,67 @@ from logger import logger
 from playwright.async_api import async_playwright
 from playwright.sync_api import sync_playwright
 
+from local_llm import chat_completion
+from auth import get_current_user
+
 router = APIRouter()
 
-import os
+ALLOWED_FORM_DOMAINS = [
+    "docs.google.com",
+    "forms.gle",
+    "tn.gov.in",
+    "tnepass.tn.gov.in",
+    "penkalvi.tn.gov.in",
+    "tndce.tn.gov.in",
+    "gov.in",
+]
 
-from local_llm import chat_completion
+def validate_auto_apply_url(url: str) -> str:
+    """
+    Validates target URL against SSRF attacks:
+    1. Scheme must be HTTP or HTTPS.
+    2. Host must not resolve to local loopback or private IP space.
+    3. Host must match domain allowlist.
+    """
+    try:
+        parsed = urllib.parse.urlparse(url)
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Invalid target URL: {e}")
+
+    if parsed.scheme not in ("http", "https"):
+        raise HTTPException(status_code=400, detail="Only HTTP and HTTPS URLs are allowed.")
+
+    hostname = parsed.hostname
+    if not hostname:
+        raise HTTPException(status_code=400, detail="Invalid host in target URL.")
+
+    # Block IP address targets and private/loopback IP ranges
+    try:
+        ip = ipaddress.ip_address(hostname)
+        if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved:
+            raise HTTPException(status_code=400, detail="Access to private or local IP addresses is forbidden.")
+    except ValueError:
+        pass
+
+    hostname_lower = hostname.lower()
+    allowed = any(
+        hostname_lower == d or hostname_lower.endswith("." + d)
+        for d in ALLOWED_FORM_DOMAINS
+    )
+    
+    custom_domains = os.getenv("ALLOWED_FORM_DOMAINS")
+    if custom_domains:
+        extra_list = [c.strip().lower() for c in custom_domains.split(",") if c.strip()]
+        if any(hostname_lower == d or hostname_lower.endswith("." + d) for d in extra_list):
+            allowed = True
+
+    if not allowed:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Domain '{hostname}' is not in the allowed target domain allowlist."
+        )
+
+    return url
 
 class AnalyzeRequest(BaseModel):
     url: str
@@ -27,6 +86,8 @@ class SubmitRequest(BaseModel):
 
 def extract_form_schema(url: str) -> List[Dict[str, Any]]:
     import requests
+    # SSRF Protection: Validate target domain and IP address
+    validate_auto_apply_url(url)
     try:
         r = requests.get(url, timeout=10)
         soup = BeautifulSoup(r.text, "html.parser")
@@ -65,6 +126,8 @@ def extract_form_schema(url: str) -> List[Dict[str, Any]]:
                 "options": options
             })
         return extracted
+    except HTTPException:
+        raise
     except Exception as e:
         logger.error(f"[auto_apply] Form extraction error: {e}")
         raise ValueError(f"Failed to extract form schema: {e}")
@@ -108,8 +171,9 @@ Return ONLY a valid JSON object mapping the exact Form Question string to the Us
         return mapping
 
 @router.post("/api/auto-apply/analyze")
-async def analyze_form(req: AnalyzeRequest):
+async def analyze_form(req: AnalyzeRequest, current_user: dict = Depends(get_current_user)):
     try:
+        validate_auto_apply_url(req.url)
         form_fields = extract_form_schema(req.url)
         # Standard user profile schema keys we expect/support
         standard_keys = [
@@ -144,6 +208,8 @@ async def analyze_form(req: AnalyzeRequest):
             "mapping": mapping,
             "missing_keys": missing_keys
         }
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
@@ -185,8 +251,9 @@ Return ONLY the exact option string chosen from the available options. Do NOT ad
 
 
 @router.post("/api/auto-apply/submit")
-async def submit_form(req: SubmitRequest):
+async def submit_form(req: SubmitRequest, current_user: dict = Depends(get_current_user)):
     try:
+        validate_auto_apply_url(req.url)
         async with async_playwright() as p:
             # Run headless with performance args
             browser = await p.chromium.launch(
@@ -322,8 +389,11 @@ async def submit_form(req: SubmitRequest):
                                 await first_chk.click()
  
             # Take a screenshot of the filled form before submission for user review & debug
-            await page.screenshot(path="X:/welfare/form_state.png", full_page=True)
-            logger.info("[auto_apply] Saved filled form state screenshot to X:/welfare/form_state.png")
+            screenshot_dir = os.path.join(os.path.dirname(__file__), "logs")
+            os.makedirs(screenshot_dir, exist_ok=True)
+            form_state_path = os.path.join(screenshot_dir, "form_state.png")
+            await page.screenshot(path=form_state_path, full_page=True)
+            logger.info(f"[auto_apply] Saved filled form state screenshot to {form_state_path}")
 
             # Submit the form: Find button by text matching English and Tamil variants, or default to the last button
             submit_btn = None
@@ -347,13 +417,16 @@ async def submit_form(req: SubmitRequest):
                 try:
                     await page.wait_for_selector('text="Your response has been recorded."', timeout=8000)
                 except Exception:
-                    await page.screenshot(path="X:/welfare/form_confirmation.png", full_page=True)
-                    logger.info("[auto_apply] Standard response recorded confirmation not matched. Saved confirmation screenshot to X:/welfare/form_confirmation.png")
+                    confirmation_path = os.path.join(screenshot_dir, "form_confirmation.png")
+                    await page.screenshot(path=confirmation_path, full_page=True)
+                    logger.info(f"[auto_apply] Standard response recorded confirmation not matched. Saved confirmation screenshot to {confirmation_path}")
             else:
                 logger.error("[auto_apply] Could not find any submit button inside Google Form!")
             
             await browser.close()
             return {"status": "success", "message": "Form submitted successfully"}
+    except HTTPException:
+        raise
     except Exception as e:
         logger.error(f"[auto_apply] Submit error: {e}")
         raise HTTPException(status_code=500, detail=str(e))
