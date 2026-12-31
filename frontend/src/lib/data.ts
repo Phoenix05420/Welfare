@@ -19,6 +19,7 @@ export type Scheme = {
   categories: Category[];
   benefits: { en: string; ta: string }[];
   eligibility: { en: string; ta: string }[];
+  exclusions?: { en: string; ta: string }[];
   requiredDocuments: string[]; // keys from DOCUMENT_KEYS
   process: { en: string; ta: string }[];
   deadline?: string;
@@ -85,8 +86,8 @@ export const SCHEMES: Scheme[] = [
       ta: "மெட்ரிக்குப் பிந்தைய படிப்புகளுக்கான நிதி உதவி.",
     },
     description: {
-      en: "A scholarship program that covers tuition, maintenance and exam fees for eligible SC/ST/SCC students continuing their education beyond Class 10.",
-      ta: "10ம் வகுப்புக்கு பிறகான SC/ST/SCC மாணவர்களுக்கு கல்விக்கட்டணம், பராமரிப்பு கட்டணம் மற்றும் தேர்வு கட்டணம் வழங்கும் திட்டம்.",
+      en: "The Tamil Nadu Post-Matric Scholarship for SC/ST/SCC is a flagship educational equity program implemented by the Adi Dravidar and Tribal Welfare Department, Government of Tamil Nadu. Designed to prevent financial barriers from halting higher education after Class 10, the scheme supports Scheduled Caste, Scheduled Tribe, and Scheduled Caste Converted to Christianity students across arts, science, engineering, medical, polytechnic, and doctoral programs.\n\nBy covering compulsory tuition fees, examination fees, and monthly living expenses through Direct Benefit Transfer (DBT), the scheme enables first-generation and low-income learners to complete post-matriculation studies in recognized institutions across Tamil Nadu and India.",
+      ta: "The Tamil Nadu Post-Matric Scholarship for SC/ST/SCC is a flagship educational equity program implemented by the Adi Dravidar and Tribal Welfare Department, Government of Tamil Nadu. Designed to prevent financial barriers from halting higher education after Class 10, the scheme supports Scheduled Caste, Scheduled Tribe, and Scheduled Caste Converted to Christianity students across arts, science, engineering, medical, polytechnic, and doctoral programs.\n\nBy covering compulsory tuition fees, examination fees, and monthly living expenses through Direct Benefit Transfer (DBT), the scheme enables first-generation and low-income learners to complete post-matriculation studies in recognized institutions across Tamil Nadu and India.",
     },
     categories: ["SC", "ST", "Students"],
     benefits: [
@@ -146,8 +147,8 @@ export const SCHEMES: Scheme[] = [
       ta: "BC, MBC மற்றும் DNC மாணவர்களுக்கான உதவித்தொகை.",
     },
     description: {
-      en: "Supports BC, MBC and DNC students with tuition and maintenance for studies beyond Class 10.",
-      ta: "10ம் வகுப்புக்கு பின்னான படிப்புகளுக்கு BC, MBC, DNC மாணவர்களுக்கு உதவி.",
+      en: "The BC / MBC / DNC Post-Matric Scholarship is administered by the Backward Classes, Most Backward Classes and Minorities Welfare Department, Government of Tamil Nadu, to promote higher education access among socially and educationally backward communities.\n\nTargeting students who have completed Class 10 and are pursuing diploma, undergraduate, postgraduate, or professional courses, the program offsets tuition and maintenance costs via institutional verification on the TN ePASS portal so economically disadvantaged families can sustain long-term academic progression.",
+      ta: "The BC / MBC / DNC Post-Matric Scholarship is administered by the Backward Classes, Most Backward Classes and Minorities Welfare Department, Government of Tamil Nadu, to promote higher education access among socially and educationally backward communities.\n\nTargeting students who have completed Class 10 and are pursuing diploma, undergraduate, postgraduate, or professional courses, the program offsets tuition and maintenance costs via institutional verification on the TN ePASS portal so economically disadvantaged families can sustain long-term academic progression.",
     },
     categories: ["BC", "MBC", "Students"],
     benefits: [
@@ -184,8 +185,8 @@ export const SCHEMES: Scheme[] = [
       ta: "அரசுப் பள்ளியில் 12ம் வகுப்பு படித்த பெண்களுக்கு உயர் கல்விக்கு மாதம் ₹1,000.",
     },
     description: {
-      en: "Moovalur Ramamirtham Ammaiyar Higher Education Assurance Scheme — provides ₹1,000 monthly to girl students who completed Class 6 through 12 in government schools and now pursue higher education.",
-      ta: "மூவலூர் ராமாமிர்தம் அம்மையார் உயர் கல்வி உறுதி திட்டம் — அரசுப் பள்ளியில் 6 முதல் 12ம் வகுப்பு படித்த பெண் மாணவிகளுக்கு உயர் கல்விக்கு மாதம் ₹1,000.",
+      en: "The Moovalur Ramamirtham Ammaiyar Higher Education Assurance Scheme, popularly known as Pudhumai Penn, is a transformative women's empowerment and higher-education initiative by the Social Welfare and Women Empowerment Department, Government of Tamil Nadu.\n\nLaunched to curb early marriage and boost female enrolment in colleges, polytechnics, and ITIs, the scheme provides continuous monthly financial assurance via Direct Benefit Transfer throughout the student's undergraduate, diploma, or vocational program, verified through the state's EMIS school records.",
+      ta: "The Moovalur Ramamirtham Ammaiyar Higher Education Assurance Scheme, popularly known as Pudhumai Penn, is a transformative women's empowerment and higher-education initiative by the Social Welfare and Women Empowerment Department, Government of Tamil Nadu.\n\nLaunched to curb early marriage and boost female enrolment in colleges, polytechnics, and ITIs, the scheme provides continuous monthly financial assurance via Direct Benefit Transfer throughout the student's undergraduate, diploma, or vocational program, verified through the state's EMIS school records.",
     },
     categories: ["Women", "Students"],
     benefits: [
@@ -240,8 +241,8 @@ export const SCHEMES: Scheme[] = [
       ta: "அரசுப் பள்ளி ஆண் மாணவர்களுக்கு உயர் கல்விக்கு மாதம் ₹1,000.",
     },
     description: {
-      en: "Higher Education Assurance Scheme providing ₹1,000 monthly to boys who studied Class 6 to 12 in TN Government schools and pursue higher education.",
-      ta: "தமிழ்நாடு அரசுப் பள்ளியில் 6–12 படித்த ஆண் மாணவர்களுக்கு உயர் கல்விக்கு மாதம் ₹1,000.",
+      en: "The Tamil Pudhalvan Scheme is a state-funded higher education assurance program implemented by the Government of Tamil Nadu to support male students transitioning from Tamil Nadu Government schools into college, diploma, or ITI education.\n\nComplementing the Pudhumai Penn initiative, it addresses financial pressures that lead boys from low-income households to discontinue studies after Class 12, ensuring sustained monthly financial support until course completion.",
+      ta: "The Tamil Pudhalvan Scheme is a state-funded higher education assurance program implemented by the Government of Tamil Nadu to support male students transitioning from Tamil Nadu Government schools into college, diploma, or ITI education.\n\nComplementing the Pudhumai Penn initiative, it addresses financial pressures that lead boys from low-income households to discontinue studies after Class 12, ensuring sustained monthly financial support until course completion.",
     },
     categories: ["Students", "General"],
     benefits: [
@@ -262,7 +263,7 @@ export const SCHEMES: Scheme[] = [
       { en: "Disbursal to bank", ta: "வங்கிக்கு வழங்கல்" },
     ],
     deadline: "2026-08-31",
-    officialUrl: "https://tamilpudhalvan.tn.gov.in/",
+    officialUrl: "https://tnsocialwelfare.tn.gov.in/en",
     faqs: [],
   },
   {
@@ -277,8 +278,8 @@ export const SCHEMES: Scheme[] = [
       ta: "தனியார் தொழில்முறை படிப்புகளில் MBC மாணவர்களுக்கு முழு கல்விக்கட்டண விலக்கு.",
     },
     description: {
-      en: "MBC students admitted to private professional courses receive a full tuition fee waiver subject to community and income eligibility.",
-      ta: "தனியார் தொழில்முறை படிப்புகளில் சேரும் MBC மாணவர்களுக்கு முழு கல்விக்கட்டண விலக்கு.",
+      en: "The MBC Free Education Scheme for Professional Courses is administered by the Backward Classes, Most Backward Classes and Minorities Welfare Department to widen access to high-cost professional degrees for Most Backward Class and Denotified Community students.\n\nWhen eligible students secure Government Quota seats in private self-financing engineering, medical, agriculture, veterinary, or law colleges, the state reimburses compulsory tuition fees so merit-based admissions are not lost due to household income constraints.",
+      ta: "The MBC Free Education Scheme for Professional Courses is administered by the Backward Classes, Most Backward Classes and Minorities Welfare Department to widen access to high-cost professional degrees for Most Backward Class and Denotified Community students.\n\nWhen eligible students secure Government Quota seats in private self-financing engineering, medical, agriculture, veterinary, or law colleges, the state reimburses compulsory tuition fees so merit-based admissions are not lost due to household income constraints.",
     },
     categories: ["MBC", "Students"],
     benefits: [{ en: "100% tuition fee waiver", ta: "100% கல்விக்கட்டண விலக்கு" }],
@@ -321,8 +322,8 @@ export const SCHEMES: Scheme[] = [
       ta: "தனியார் தொழில்முறை படிப்புகளில் BC மாணவர்களுக்கு கல்விக்கட்டண விலக்கு.",
     },
     description: {
-      en: "Provides tuition fee concession to BC students admitted to private professional courses.",
-      ta: "தனியார் தொழில்முறை படிப்பில் சேர்ந்த BC மாணவர்களுக்கு கல்விக்கட்டண சலுகை.",
+      en: "The BC Free Education Scheme for Professional Courses is a state educational support program operated by the Backward Classes, Most Backward Classes and Minorities Welfare Department, Government of Tamil Nadu.\n\nIt reduces the financial burden on Backward Class students admitted through Government Quota counseling into private professional colleges by providing structured tuition fee concessions throughout the degree duration.",
+      ta: "The BC Free Education Scheme for Professional Courses is a state educational support program operated by the Backward Classes, Most Backward Classes and Minorities Welfare Department, Government of Tamil Nadu.\n\nIt reduces the financial burden on Backward Class students admitted through Government Quota counseling into private professional colleges by providing structured tuition fee concessions throughout the degree duration.",
     },
     categories: ["BC", "Students"],
     benefits: [{ en: "Tuition fee concession", ta: "கல்விக்கட்டண சலுகை" }],
@@ -359,8 +360,8 @@ export const SCHEMES: Scheme[] = [
       ta: "SC/ST/SCC மாணவர்களுக்கான இளங்கலை இலவச கல்வி சலுகை.",
     },
     description: {
-      en: "Free education benefits including tuition concession for SC/ST/SCC undergraduate students.",
-      ta: "SC/ST/SCC இளங்கலை மாணவர்களுக்கான கல்விக்கட்டண விலக்கு.",
+      en: "The SC/ST/SCC Free Education — Under Graduate scheme is implemented by the Adi Dravidar and Tribal Welfare Department to guarantee affordable undergraduate education for Scheduled Caste, Scheduled Tribe, and Christian Adi Dravidar students in Tamil Nadu.\n\nOperating across Government, Government-aided, and approved colleges, the scheme removes tuition-fee barriers at the bachelor's degree level and pairs academic fee concessions with special grants.",
+      ta: "The SC/ST/SCC Free Education — Under Graduate scheme is implemented by the Adi Dravidar and Tribal Welfare Department to guarantee affordable undergraduate education for Scheduled Caste, Scheduled Tribe, and Christian Adi Dravidar students in Tamil Nadu.\n\nOperating across Government, Government-aided, and approved colleges, the scheme removes tuition-fee barriers at the bachelor's degree level and pairs academic fee concessions with special grants.",
     },
     categories: ["SC", "ST", "Students"],
     benefits: [
@@ -385,8 +386,8 @@ export const SCHEMES: Scheme[] = [
       ta: "SC/ST/SCC மாணவர்களுக்கான முதுகலை இலவச கல்வி.",
     },
     description: {
-      en: "Tuition fee concession for SC/ST/SCC students pursuing post graduate programs.",
-      ta: "முதுகலை படிக்கும் SC/ST/SCC மாணவர்களுக்கான கல்விக்கட்டண விலக்கு.",
+      en: "The SC/ST/SCC Free Education — Post Graduate scheme extends state-sponsored tuition fee waivers to Scheduled Caste, Scheduled Tribe, and Christian Adi Dravidar students pursuing master's degrees in Tamil Nadu.\n\nAdministered through the Adi Dravidar and Tribal Welfare Department via TN ePASS, it encourages postgraduate specialization and research readiness among underrepresented communities.",
+      ta: "The SC/ST/SCC Free Education — Post Graduate scheme extends state-sponsored tuition fee waivers to Scheduled Caste, Scheduled Tribe, and Christian Adi Dravidar students pursuing master's degrees in Tamil Nadu.\n\nAdministered through the Adi Dravidar and Tribal Welfare Department via TN ePASS, it encourages postgraduate specialization and research readiness among underrepresented communities.",
     },
     categories: ["SC", "ST", "Students"],
     benefits: [{ en: "Tuition fee waiver", ta: "கல்விக்கட்டண விலக்கு" }],
@@ -408,8 +409,8 @@ export const SCHEMES: Scheme[] = [
       ta: "சிறுபான்மை மாணவர்களுக்கான உதவித்தொகை.",
     },
     description: {
-      en: "Online scholarship program for economically backward students from minority communities in Tamil Nadu.",
-      ta: "தமிழ்நாட்டில் பொருளாதார ரீதியில் பின்தங்கிய சிறுபான்மை மாணவர்களுக்கான ஆன்லைன் உதவித்தொகை.",
+      en: "The TN eScholarship for Economically Backward Minorities is a state-supported educational assistance program managed under the Minorities Welfare wing of the Backward Classes, Most Backward Classes and Minorities Welfare Department, Government of Tamil Nadu.\n\nIt assists students from notified minority communities—including Muslims, Christians, Sikhs, Buddhists, Parsis, and Jains—who face economic hardship while pursuing school, college, or technical education.",
+      ta: "The TN eScholarship for Economically Backward Minorities is a state-supported educational assistance program managed under the Minorities Welfare wing of the Backward Classes, Most Backward Classes and Minorities Welfare Department, Government of Tamil Nadu.\n\nIt assists students from notified minority communities—including Muslims, Christians, Sikhs, Buddhists, Parsis, and Jains—who face economic hardship while pursuing school, college, or technical education.",
     },
     categories: ["General", "Students"],
     benefits: [{ en: "Annual scholarship amount", ta: "ஆண்டு உதவித்தொகை" }],
@@ -427,7 +428,7 @@ export const SCHEMES: Scheme[] = [
         ta: "தமிழ்நாடு சிறுபான்மை நல தளத்தில் விண்ணப்பிக்கவும்",
       },
     ],
-    officialUrl: "https://tnminoritywelfare.tn.gov.in/",
+    officialUrl: "https://bcmbcmw.tn.gov.in/",
     faqs: [],
   },
   {
@@ -439,8 +440,8 @@ export const SCHEMES: Scheme[] = [
       ta: "தமிழ்நாடு மாணவர்களுக்கான திறன் மேம்பாடு மற்றும் வேலைவாய்ப்பு பயிற்சி.",
     },
     description: {
-      en: "A dynamic online portal for student registration, upskilling, and employment-linked courses across industry-aligned domains.",
-      ta: "மாணவர் பதிவு, திறன் மேம்பாடு மற்றும் வேலைவாய்ப்பு பயிற்சிகளுக்கான ஒரு ஆன்லைன் தளம்.",
+      en: "Naan Mudhalvan is Tamil Nadu's flagship youth skilling and employability mission spearheaded by the Tamil Nadu Skill Development Corporation (TNSDC) to bridge the gap between academic curricula and industry demand.\n\nIntegrating school, arts and science, engineering, polytechnic, and ITI institutions onto a unified digital platform, the program delivers free industry-certified technical and soft-skill courses alongside career counseling and placement linkages.",
+      ta: "Naan Mudhalvan is Tamil Nadu's flagship youth skilling and employability mission spearheaded by the Tamil Nadu Skill Development Corporation (TNSDC) to bridge the gap between academic curricula and industry demand.\n\nIntegrating school, arts and science, engineering, polytechnic, and ITI institutions onto a unified digital platform, the program delivers free industry-certified technical and soft-skill courses alongside career counseling and placement linkages.",
     },
     categories: ["Students", "General"],
     benefits: [
@@ -473,8 +474,8 @@ export const SCHEMES: Scheme[] = [
       ta: "அரசு/உதவிபெறும் நிறுவனங்களில் MBC மாணவர்களுக்கு இலவச டிப்ளமோ.",
     },
     description: {
-      en: "Diploma-level free education for MBC students in government and government-aided polytechnic institutions.",
-      ta: "அரசு/உதவிபெறும் பாலிடெக்னிக்கில் MBC மாணவர்களுக்கு இலவச டிப்ளமோ.",
+      en: "The MBC Free Education — Diploma scheme is operated by the Backward Classes, Most Backward Classes and Minorities Welfare Department to support Most Backward Class and Denotified Community students enrolled in polytechnic diploma programs.\n\nBy waiving tuition fees in Government and Government-aided polytechnic institutions across Tamil Nadu, the scheme strengthens technical workforce participation and hands-on vocational readiness.",
+      ta: "The MBC Free Education — Diploma scheme is operated by the Backward Classes, Most Backward Classes and Minorities Welfare Department to support Most Backward Class and Denotified Community students enrolled in polytechnic diploma programs.\n\nBy waiving tuition fees in Government and Government-aided polytechnic institutions across Tamil Nadu, the scheme strengthens technical workforce participation and hands-on vocational readiness.",
     },
     categories: ["MBC", "Students"],
     benefits: [{ en: "Free tuition", ta: "இலவச கல்வி" }],
