@@ -2,7 +2,7 @@
 # WelfareIntel Root Production Dockerfile (For Hugging Face Spaces & Cloud SDK)
 # ==============================================================================
 
-FROM python:3.11-slim AS production
+FROM python:3.11-slim-bookworm AS production
 
 # Set environment variables
 ENV PYTHONUNBUFFERED=1 \

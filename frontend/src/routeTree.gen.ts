@@ -9,51 +9,21 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as UpgradeRouteImport } from './routes/upgrade'
-import { Route as ScrapedSchemesRouteImport } from './routes/scraped-schemes'
-import { Route as ProfileRouteImport } from './routes/profile'
-import { Route as FeaturedSchemesRouteImport } from './routes/featured-schemes'
-import { Route as DocumentScannerRouteImport } from './routes/document-scanner'
-import { Route as DashboardRouteImport } from './routes/dashboard'
-import { Route as BenefitsRouteImport } from './routes/benefits'
-import { Route as AuthRouteImport } from './routes/auth'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as SchemeIdRouteImport } from './routes/scheme.$id'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as BenefitsRouteImport } from './routes/benefits'
+import { Route as DashboardRouteImport } from './routes/dashboard'
+import { Route as DocumentScannerRouteImport } from './routes/document-scanner'
+import { Route as FeaturedSchemesRouteImport } from './routes/featured-schemes'
+import { Route as ProfileRouteImport } from './routes/profile'
+import { Route as ScrapedSchemesRouteImport } from './routes/scraped-schemes'
+import { Route as UpgradeRouteImport } from './routes/upgrade'
 import { Route as BenefitsCategoryRouteImport } from './routes/benefits.$category'
+import { Route as SchemeIdRouteImport } from './routes/scheme.$id'
 
-const UpgradeRoute = UpgradeRouteImport.update({
-  id: '/upgrade',
-  path: '/upgrade',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ScrapedSchemesRoute = ScrapedSchemesRouteImport.update({
-  id: '/scraped-schemes',
-  path: '/scraped-schemes',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ProfileRoute = ProfileRouteImport.update({
-  id: '/profile',
-  path: '/profile',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const FeaturedSchemesRoute = FeaturedSchemesRouteImport.update({
-  id: '/featured-schemes',
-  path: '/featured-schemes',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DocumentScannerRoute = DocumentScannerRouteImport.update({
-  id: '/document-scanner',
-  path: '/document-scanner',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DashboardRoute = DashboardRouteImport.update({
-  id: '/dashboard',
-  path: '/dashboard',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BenefitsRoute = BenefitsRouteImport.update({
-  id: '/benefits',
-  path: '/benefits',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -61,20 +31,50 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const BenefitsRoute = BenefitsRouteImport.update({
+  id: '/benefits',
+  path: '/benefits',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SchemeIdRoute = SchemeIdRouteImport.update({
-  id: '/scheme/$id',
-  path: '/scheme/$id',
+const DashboardRoute = DashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DocumentScannerRoute = DocumentScannerRouteImport.update({
+  id: '/document-scanner',
+  path: '/document-scanner',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FeaturedSchemesRoute = FeaturedSchemesRouteImport.update({
+  id: '/featured-schemes',
+  path: '/featured-schemes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfileRoute = ProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ScrapedSchemesRoute = ScrapedSchemesRouteImport.update({
+  id: '/scraped-schemes',
+  path: '/scraped-schemes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UpgradeRoute = UpgradeRouteImport.update({
+  id: '/upgrade',
+  path: '/upgrade',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BenefitsCategoryRoute = BenefitsCategoryRouteImport.update({
   id: '/$category',
   path: '/$category',
   getParentRoute: () => BenefitsRoute,
+} as any)
+const SchemeIdRoute = SchemeIdRouteImport.update({
+  id: '/scheme/$id',
+  path: '/scheme/$id',
+  getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
@@ -174,53 +174,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/upgrade': {
-      id: '/upgrade'
-      path: '/upgrade'
-      fullPath: '/upgrade'
-      preLoaderRoute: typeof UpgradeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/scraped-schemes': {
-      id: '/scraped-schemes'
-      path: '/scraped-schemes'
-      fullPath: '/scraped-schemes'
-      preLoaderRoute: typeof ScrapedSchemesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/profile': {
-      id: '/profile'
-      path: '/profile'
-      fullPath: '/profile'
-      preLoaderRoute: typeof ProfileRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/featured-schemes': {
-      id: '/featured-schemes'
-      path: '/featured-schemes'
-      fullPath: '/featured-schemes'
-      preLoaderRoute: typeof FeaturedSchemesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/document-scanner': {
-      id: '/document-scanner'
-      path: '/document-scanner'
-      fullPath: '/document-scanner'
-      preLoaderRoute: typeof DocumentScannerRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/dashboard': {
-      id: '/dashboard'
-      path: '/dashboard'
-      fullPath: '/dashboard'
-      preLoaderRoute: typeof DashboardRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/benefits': {
-      id: '/benefits'
-      path: '/benefits'
-      fullPath: '/benefits'
-      preLoaderRoute: typeof BenefitsRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -230,18 +188,53 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/benefits': {
+      id: '/benefits'
+      path: '/benefits'
+      fullPath: '/benefits'
+      preLoaderRoute: typeof BenefitsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/scheme/$id': {
-      id: '/scheme/$id'
-      path: '/scheme/$id'
-      fullPath: '/scheme/$id'
-      preLoaderRoute: typeof SchemeIdRouteImport
+    '/dashboard': {
+      id: '/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof DashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/document-scanner': {
+      id: '/document-scanner'
+      path: '/document-scanner'
+      fullPath: '/document-scanner'
+      preLoaderRoute: typeof DocumentScannerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/featured-schemes': {
+      id: '/featured-schemes'
+      path: '/featured-schemes'
+      fullPath: '/featured-schemes'
+      preLoaderRoute: typeof FeaturedSchemesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile': {
+      id: '/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof ProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/scraped-schemes': {
+      id: '/scraped-schemes'
+      path: '/scraped-schemes'
+      fullPath: '/scraped-schemes'
+      preLoaderRoute: typeof ScrapedSchemesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/upgrade': {
+      id: '/upgrade'
+      path: '/upgrade'
+      fullPath: '/upgrade'
+      preLoaderRoute: typeof UpgradeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/benefits/$category': {
@@ -250,6 +243,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/benefits/$category'
       preLoaderRoute: typeof BenefitsCategoryRouteImport
       parentRoute: typeof BenefitsRoute
+    }
+    '/scheme/$id': {
+      id: '/scheme/$id'
+      path: '/scheme/$id'
+      fullPath: '/scheme/$id'
+      preLoaderRoute: typeof SchemeIdRouteImport
+      parentRoute: typeof rootRouteImport
     }
   }
 }
