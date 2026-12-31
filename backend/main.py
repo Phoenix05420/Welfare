@@ -145,15 +145,27 @@ google_sso = GoogleSSO(
 
 @app.get("/auth/google/login")
 async def google_login(request: Request):
+    if GOOGLE_CLIENT_ID == "YOUR_GOOGLE_CLIENT_ID" or GOOGLE_CLIENT_SECRET == "YOUR_GOOGLE_CLIENT_SECRET":
+        raise HTTPException(
+            status_code=503,
+            detail="Google OAuth is not configured. Set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in environment variables."
+        )
     redirect_uri = get_google_redirect_uri(request)
     async with google_sso:
         return await google_sso.get_login_redirect(redirect_uri=redirect_uri)
 
 @app.get("/auth/google/callback")
 async def google_callback(request: Request):
+    if GOOGLE_CLIENT_ID == "YOUR_GOOGLE_CLIENT_ID" or GOOGLE_CLIENT_SECRET == "YOUR_GOOGLE_CLIENT_SECRET":
+        raise HTTPException(
+            status_code=503,
+            detail="Google OAuth is not configured. Set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in environment variables."
+        )
     redirect_uri = get_google_redirect_uri(request)
     async with google_sso:
         user = await google_sso.verify_and_process(request, redirect_uri=redirect_uri)
+    if not user:
+        raise HTTPException(status_code=401, detail="Google authentication failed.")
     logger.info(f"[oauth] Google user info: email={user.email}, name={user.display_name}")
     
     # Generate signed JWT token

@@ -4,7 +4,7 @@ import { useState, useRef, useCallback } from "react";
 import { AppShell } from "@/components/AppShell";
 import { app, useApp } from "@/lib/store";
 import { useUserProfile } from "@/lib/userProfileStore";
-import { API_BASE_URL } from "@/lib/api";
+import { fetchWithAuth } from "@/lib/api";
 
 export const Route = createFileRoute("/document-scanner")({
   head: () => ({ meta: [{ title: "Document Scanner — WelfareIntel" }] }),
@@ -165,16 +165,21 @@ function DocumentScannerPage() {
       const form = new FormData();
       form.append("file", file);
 
-      const res = await fetch(`${API_BASE_URL}/api/scan-document`, {
+      const res = await fetchWithAuth("/api/scan-document", {
         method: "POST",
         body: form,
       });
 
-      const data: ScanResult = await res.json();
+      const data = (await res.json()) as ScanResult & { detail?: string };
 
-      if (!data.success) {
+      if (!res.ok || !data.success) {
         scannerStore.update({
-          error: data.error || "Scanning failed. Please try again.",
+          error:
+            data.error ||
+            data.detail ||
+            (res.status === 401
+              ? "Please sign in to scan documents."
+              : "Scanning failed. Please try again."),
           step: "upload",
         });
         return;

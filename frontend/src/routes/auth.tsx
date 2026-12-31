@@ -37,7 +37,9 @@ function AuthPage() {
         let name = queryName;
         let picture = queryPicture;
         if (parts.length === 3) {
-          const payloadStr = atob(parts[1].replace(/-/g, "+").replace(/_/g, "/"));
+          const b64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+          const padded = b64 + "=".repeat((4 - (b64.length % 4)) % 4);
+          const payloadStr = atob(padded);
           const payload = JSON.parse(payloadStr);
           email = payload.email || payload.sub || email;
           name = payload.name || name;
